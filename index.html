@@ -1648,7 +1648,7 @@ $('exportLesson').onclick=async()=>{if(fileBusy)return;busy(true);try{const {blo
 $('importLesson').onclick=()=>{$('lessonFile').value='';$('lessonFile').click()};$('lessonFile').onchange=async()=>{let f=$('lessonFile').files[0];if(!f||fileBusy)return;busy(true);try{await importPortable(f)}catch(e){note('Unable to import: '+e.message)}finally{busy(false)}};
 
 // Public OAuth settings only. Never put a client secret or access token here.
-const CLOUD_CONFIG={clientId:'',apiKey:'',appId:''};
+const CLOUD_CONFIG={clientId:'44715676381-ka7sa7ok1mpbt9b2og5jihqh9bnnnuua.apps.googleusercontent.com',apiKey:'',appId:''};
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 let driveToken='',driveExpires=0,cloudBusy=false,cloudEpoch=0;
 const cloudStatus=s=>$('cloudStatus').textContent=s;
