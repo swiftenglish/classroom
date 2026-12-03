@@ -1,0 +1,44 @@
+SWIFT CLASSROOM v7 | Swift English School
+
+QUICK START
+Extract the package and open index.html in Chrome or Edge. For persistent storage, microphone access and Google Drive, deploy to a dedicated HTTPS static website. No build process or credentials are required for local teaching. The original school logo, 25 teaching widgets, eight templates, page navigation, annotations, media tools, local saving and portable lesson files from v5 are retained.
+
+HDMI CLASSROOM SETUP (WINDOWS + CHROME OR EDGE)
+1. Connect the laptop to the TV by HDMI, choose the correct HDMI input, and press Windows + P > Extend. For best results set the TV resolution to its native 1920 x 1080 or 3840 x 2160, if supported. Check the Windows display arrangement so you know which direction to drag the presentation window.
+2. Open the classroom app, select TV display > Open TV window, allow browser pop-ups if prompted, drag the new window to the TV, then select Full screen inside that window. Alternatively press F11 while the TV window has focus and hide its setup controls. Esc exits browser full screen. Return focus to the teacher laptop.
+3. Edit, navigate, run games and timers on the laptop. The separate TV window displays the board only, not the editor, setup dialogs or notes. It fits the board proportionally without cropping or stretching, and may show black margins if the board and TV have different aspect ratios.
+4. TV display > Freeze TV holds the last visual board, while Blank TV covers it. Select Resume live to restore updates. These are visual controls only: timers continue and sound still plays through the laptop's selected audio output. Pause any media separately if required. Select Close TV to stop presenting. Closing the teacher page closes the presentation window.
+5. Choose the TV / HDMI device in Windows sound settings if the TV should play listening activities and videos. Sound is generated only by the teacher window, not duplicated in the TV window. Video frames are mirrored; playback controls remain on the laptop.
+6. TV display > Private teacher notes opens a per-page notes panel. Notes are not shown in the separate TV window, but are included in saved, exported and cloud lesson copies; remove anything confidential before sharing. They may be visible on a duplicated laptop display.
+7. For PDF lessons requiring identical scrolling or page navigation, use Windows + P > Duplicate and click Present instead. The native PDF viewer in the extended TV window has independent navigation. It may require moving the mouse to the TV. Native PDF freeze/rendering has not been validated; use Blank TV if needed. Other embedded media and drawings are presented without editing controls.
+8. Alt + Shift + F: freeze/resume; Alt + Shift + B: blank/resume; Alt + Shift + Left/Right arrow: previous/next lesson page. Shortcuts apply while the laptop window has focus outside editable fields. Screen mirroring updates from the teacher window; no internet or account is required for dual-screen operation.
+
+STANDALONE SCOPE
+No connection to the academy teacher resource library, student directory, class register, timetable or reports. Manually entered resource shortcuts are ordinary HTTPS links, not a connected resource browser. Random names and groups are standalone teaching tools. Teacher-led class polls do not use student accounts or online voting.
+
+LOCAL LESSONS
+Screen > My screens / Save. Local screens remain on the device. Export .swiftlesson files for backups or to share with colleagues. v7 attempts to migrate v6/v5/v4/v3/v1 workspace and library keys on the same origin; export important lessons before upgrading. Moving to a different website origin may isolate previous storage. Media files are stored in IndexedDB where supported; 60 MB maximum per media file, 100 MB combined portable media, 145 MiB total portable file limit. Media codecs and browser storage limits apply.
+
+OPTIONAL GOOGLE DRIVE LESSONS
+Screen > Drive lessons (also available from My screens). Connect Google Drive to authorise only the drive.file scope; the classroom board itself is not a staff-only authenticated site. The OAuth token is held in memory, not browser storage. Save new copy uploads a complete portable lesson including media to the chosen account. Refresh lists app-created/authorised, app-tagged lesson copies. Open downloads and validates the lesson, then asks before replacing your workspace. Changes are not automatically synchronised; save another snapshot. Manage / share in Drive opens the file in Google Drive, where its owner controls permissions and deletion. Use Open shared lesson (requires configured Picker) to choose a file explicitly granted to you. You can also download a shared .swiftlesson file from Drive and use Import lesson. No automatic public sharing, central database or live collaboration. Use only appropriate accounts and authorised material. Do not include student records or sensitive personal information in shared lesson files.
+
+GOOGLE CLOUD SETUP (administrator)
+1. Create a dedicated Google Cloud project under an academy-controlled account; do not reuse report-system credentials. Enable Google Drive API and, for shared lesson selection, Google Picker API.
+2. Configure Google Auth Platform consent/branding/audience. For a pilot with ordinary Google accounts, use the appropriate External testing audience and register intended test users. Internal audience is only available to eligible Workspace organisations. Follow current Google publication/verification requirements before wider rollout.
+3. Create an OAuth client of type Web application. Add the exact hosted origin (scheme + hostname + port if applicable, no path) to Authorized JavaScript origins. An OAuth client secret is NOT needed and must never be embedded in the HTML. Use an HTTPS production site; a local file cannot connect.
+4. In index.html find const CLOUD_CONFIG={clientId:'',apiKey:'',appId:''}; and enter the public OAuth web client ID. For Picker, create a browser API key restricted to the deployed website referrer and Google Picker API, and set apiKey and appId (numeric Google Cloud project number from the SAME project). Leave the Picker fields blank if shared selection will be handled through portable files only.
+5. Deploy the updated HTML; sign in using a pilot teacher account, grant the drive.file scope, save a lesson, open it from a second computer, and share it with another pilot account. Test Picker and file permissions using the recipient account. Test a lesson containing media >5 MB separately. Do not enable public sharing as a workaround for access issues.
+6. On shared classroom computers, disconnect Drive when finished. Local workspace/lesson copies are not account-isolated: avoid storing personal or confidential lessons locally, export backups, and clear the site data when necessary (clearing site data deletes local lessons/media). Disconnecting revokes the Google token but does not erase local board content.
+
+IMPORTANT LIMITATIONS
+Cloud features are disabled until configured. Google account access authorises Drive files; it is not an academy-wide staff authentication or access-control gate. No school repository, Google Cloud project or live website was changed. Save creates new files rather than overwriting old versions; no automatic synchronisation or central academy lesson catalogue. Larger files use a resumable upload session with a single data PUT; interrupted uploads require a fresh save. Google availability, OAuth, Picker and actual account permissions require live end-to-end testing.
+
+VERIFICATION
+v7: Node syntax check; headless Chromium with injected application HTML and simulated localStorage. Actual separate browser popup tested for live widget creation, countdown synchronisation, freeze/resume, blank/resume, page navigation, private notes exclusion and persistence in the saved deck, annotations, portable export, popup closure and re-opening. Synthetic browser video stream tested for frame mirroring and freeze/resume without a second video/audio player. No page errors observed during core interaction tests. Actual HDMI audio, physical display movement/fullscreen, native PDF rendering/navigation, genuine browser persistence, loaded media decoding in the dual-screen view, and live Google authorisation remain unverified in this environment. No claim of exhaustive regression coverage. Direct file/HTTP navigation was blocked by the test environment. v6 cloud workflow remains unchanged and is not revalidated in v7. Use the classroom pilot before wider deployment.
+
+GOOGLE DOCUMENTATION
+https://developers.google.com/workspace/drive/api/guides/api-specific-auth
+https://developers.google.com/workspace/drive/api/guides/manage-uploads
+https://developers.google.com/workspace/drive/picker/guides/overview
+
+Third-party QR library licence: THIRD-PARTY-LICENSE.txt.
