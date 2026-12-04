@@ -10,11 +10,11 @@ function wordTileLayout(text,sw,sh){
  const words=String(text).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  if(!words.length)throw Error('Enter at least one word or phrase.');
  if(words.length>40||words.some(w=>w.length>180))throw Error('Use up to 40 lines of 180 characters each.');
- const margin=Math.min(24,Math.max(0,(Math.min(sw,sh)-150)/2)),gap=10;
+ const margin=Math.min(24,Math.max(0,(Math.min(sw,sh)-150)/2)),gap=10,top=sh>=340?84:margin,bottom=sh>=340?100:margin;
  const width=Math.min(220,Math.max(150,Math.floor((sw-2*margin-gap)/2))),height=100;
- const columns=Math.max(1,Math.floor((sw-2*margin+gap)/(width+gap))),rows=Math.max(1,Math.floor((sh-2*margin+gap)/(height+gap)));
+ const columns=Math.max(1,Math.floor((sw-2*margin+gap)/(width+gap))),rows=Math.max(1,Math.floor((sh-top-bottom+gap)/(height+gap)));
  if(sw<150||sh<100||words.length>columns*rows)throw Error('These tiles do not fit on this board. Use fewer lines or another page.');
- return words.map((word,i)=>({type:'wordtile',x:margin+(i%columns)*(width+gap),y:margin+Math.floor(i/columns)*(height+gap),width,height,data:{text:word}}));
+ return words.map((word,i)=>({type:'wordtile',x:margin+(i%columns)*(width+gap),y:top+Math.floor(i/columns)*(height+gap),width,height,data:{text:word}}));
 }
 function tileCloneData(data){return {...data,cloneSource:false,locked:false}}
 function validTileData(t,d){return d&&typeof d==='object'&&(!('cloneSource'in d)||typeof d.cloneSource==='boolean')&&(!('tileColor'in d)||Object.hasOwn(boardTileColors,d.tileColor))&&(t==='wordtile'?(typeof d.text==='string'&&d.text.length<=180):(safeImage(d.src||'')&&(!('alt'in d)||typeof d.alt==='string'&&d.alt.length<=500)))}
