@@ -27,3 +27,5 @@ jobs:
         run: node tests/browser-smoke.cjs
       - name: Test reusable activity banks and six ELT activity formats
         run: npm run test:bank
+      - name: Test advanced whiteboard tools, TV masks and portable annotations
+        run: npm run test:board
