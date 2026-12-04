@@ -4,7 +4,7 @@ const http=require('node:http');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 async function main(){
- const server=http.createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname;const file=path==='/classroom/'||path==='/classroom/index.html'?'index.html':path==='/classroom/sw.js'?'sw.js':null;if(!file){res.writeHead(404);res.end();return}res.writeHead(200,{'Content-Type':file.endsWith('.js')?'application/javascript':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(file))});
+ const server=http.createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname;const files={'/classroom/':'index.html','/classroom/index.html':'index.html','/classroom/sw.js':'sw.js','/classroom/assets/classroom-v10-rc1.css':'assets/classroom-v10-rc1.css','/classroom/assets/cloud-config-v10-rc1.js':'assets/cloud-config-v10-rc1.js','/classroom/assets/classroom-v10-rc1.js':'assets/classroom-v10-rc1.js'};const file=files[path]||null;if(!file){res.writeHead(404);res.end();return}res.writeHead(200,{'Content-Type':file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(file))});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
@@ -21,6 +21,7 @@ async function main(){
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await page.getByRole('button',{name:'Text',exact:true}).click();
  await page.locator('#surface .widget').waitFor();
+ assert.equal(await page.locator('#surface .widget').first().evaluate(n=>getComputedStyle(n).position),'absolute');
  assert.equal(await page.locator('#surface .widget').count(),1);
  await page.locator('#objectInspector').waitFor();
  await page.locator('#objectDuplicate').click();
@@ -34,6 +35,8 @@ async function main(){
  await page.locator('#presenterPanel').waitFor();
  const popupPromise=page.waitForEvent('popup');await page.locator('#presenterConnect').click();const popup=await popupPromise;
  await page.waitForFunction(()=>document.querySelector('#presenterStatus').dataset.state==='live');
+ await popup.locator('.widget').first().waitFor();
+ assert.equal(await popup.locator('.widget').first().evaluate(n=>getComputedStyle(n).position),'absolute');
  await page.locator('#presenterTarget').selectOption('0');
  await page.locator('#presenterPrepare').click();
  await page.waitForFunction(()=>document.querySelector('#presenterStatus').dataset.state==='frozen');
@@ -43,10 +46,12 @@ async function main(){
  await page.waitForFunction(()=>document.querySelector('#presenterStatus').dataset.state==='live'&&document.querySelector('#presenterLiveLabel').textContent.includes('Page 1'));
  await page.locator('#presenterDisconnect').click();await page.locator('#presenterClose').click();
  await page.evaluate(()=>localStorage.getItem('swift-classroom-v7'));
+ const cacheFiles=await page.evaluate(async()=>{const cache=await caches.open('swift-classroom-shell-v2-v10-rc1');return (await cache.keys()).map(r=>new URL(r.url).pathname)});assert.equal(cacheFiles.length,4);
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('#surface .widget').first().waitFor();
  assert.equal(await page.locator('#surface .widget').count(),2);
+ assert.equal(await page.locator('#surface .widget').first().evaluate(n=>getComputedStyle(n).position),'absolute');
  assert.deepEqual(errors,[]);
  await context.close();console.log('Browser smoke: editor, copy/paste, TV private transitions and offline reload passed');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
