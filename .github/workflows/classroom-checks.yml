@@ -1,7 +1,7 @@
 name: Classroom regression checks
 on:
   push:
-    branches: [main]
+    branches: [main, v10-architecture-rc]
   pull_request:
   workflow_dispatch:
 permissions:
