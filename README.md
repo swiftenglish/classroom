@@ -3,7 +3,7 @@
 Interactive teaching workspace for Swift English School.
 
 **Production:** https://swiftenglish.github.io/classroom/  
-**Release candidate:** v10.3.0-rc.1 (communicative ELT activities).
+**Release candidate:** v10.4.0-rc.1 (pronunciation studio).
 
 ## Run locally
 
@@ -18,6 +18,7 @@ npm run test:browser
 npm run test:bank
 npm run test:board
 npm run test:speaking
+npm run test:pronunciation
 ```
 
 Serve the repository over HTTP on localhost (for example, `python -m http.server 8000`) or HTTPS. Offline caching requires a secure context; opening the HTML directly via file:// does not provide equivalent functionality.
@@ -25,12 +26,13 @@ Serve the repository over HTTP on localhost (for example, `python -m http.server
 ## Source structure
 
 - `index.html`: teacher interface and dialogs.
-- `assets/classroom-v10-3-rc1.css`: shared editor and classroom TV visual design.
+- `assets/classroom-v10-4-rc1.css`: shared editor and classroom TV visual design.
 - `assets/cloud-config-v10-rc1.js`: public browser OAuth configuration and restricted Google Picker API key. Never add a client secret or access token. Keep website and API restrictions in Google Cloud.
 - `src/00-core.js`: shared state, helpers, and licensed local QR implementation.
 - `src/10-activities.js`: specialist English teaching activities.
 - `src/15-bank-data.js`, `src/16-bank-ui.js`: validated reusable activity banks, local bank library and six activity widgets.
 - `src/17-communicative-data.js`, `src/18-communicative-ui.js`: validated speaking tasks, timers, private cards, print views and shared activity state.
+- `src/19-pronunciation-data.js`, `src/19-pronunciation-ui.js`: phonemic chart, editable pronunciation banks, local voice selection and exercise progress.
 - `src/20-templates.js`: editable lesson templates.
 - `src/30-board.js`, `src/40-widgets.js`, `src/50-workspace.js`: board history, widget rendering, lesson pages, and annotation.
 - `src/45-board-tools.js`: annotation geometry, word/picture tiles, and clone source behaviour.
@@ -65,6 +67,14 @@ The Board tools button opens pen, highlighter, straight line, arrow, rectangle, 
 The Activities menu adds Taboo, Role-play, Picture description, Information gap, Storytelling and Ranking task. Each comes with original editable example content and a timer. Edit speaking task allows teachers to set the CEFR level, public instructions, useful language, duration and activity-specific content. Taboo supports two team scores and can import target words from a saved vocabulary bank; forbidden words must be authored by the teacher. Role-play and information gaps use separate private cards for each partner, with an optional teacher answer key. Open printable card opens only the selected learner card in a separate print view. Picture description includes an original vector illustration or a teacher-uploaded picture. Storytelling combines four editable prompt pools, and ranking uses accessible move-up/down controls.
 
 Private cards and keys stay outside the TV content DOM; the public board includes the shared task, timing, scores or prompts. Use Windows extended displays, not Duplicate, when opening private cards. The cards are not encrypted; exported lessons include the private content and should be shared only with authorised recipients. Timer progress, scores, pictures and activity state are saved in the portable lesson. Timers do not keep running after reload. Printing requires the browser's normal print dialog.
+
+## Pronunciation studio (v10.4)
+
+Open **Activities → Pronunciation studio**. Select one of seven modes: phonemic chart, minimal pairs, word stress, syllables, sentence stress, connected speech, or ending sounds. The chart uses the conventional 44-symbol British English teaching inventory (12 pure vowels, 8 diphthongs and 24 consonants); pronunciation varies by accent, especially centring diphthongs. Fifty-two original exercises are provided. Teachers may edit each exercise bank; stress and syllable divisions are authored rather than inferred from spelling. Marked sentence stress and connected-speech examples are teacher-led discussion and modelling tasks, not automatically graded speaking tests.
+
+Optional device speech synthesis selects only a voice reported as local by the browser, preferring en-GB. Normal and slower speeds are available; synthesis reads whole words or phrases, not isolated phoneme recordings. If no local English voice is available, the teacher models the pronunciation. The minimal-pair target can be viewed privately on the teacher's extended display. Do not duplicate the teacher screen. Synthetic speech is not guaranteed to reproduce marked stress, weak forms, linking or assimilation. The app does not record microphones, send speech to a server, recognise speech or score spoken pronunciation.
+
+Exercise banks, selected mode and progress travel with portable lessons. Multiple-choice scores measure answers to recognition/classification tasks, not the quality of a learner's spoken English. All visual activities work offline; actual local audio depends on installed browser/OS voices. Automated tests stub the speech interface and do not assess sound quality.
 
 ## Release procedure
 

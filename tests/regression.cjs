@@ -4,8 +4,8 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const html=fs.readFileSync('index.html','utf8');
-const script=fs.readFileSync('assets/classroom-v10-3-rc1.js','utf8');
-const css=fs.readFileSync('assets/classroom-v10-3-rc1.css','utf8');
+const script=fs.readFileSync('assets/classroom-v10-4-rc1.js','utf8');
+const css=fs.readFileSync('assets/classroom-v10-4-rc1.css','utf8');
 const config=fs.readFileSync('assets/cloud-config-v10-rc1.js','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 function slice(start,end){const a=script.indexOf(start),b=script.indexOf(end,a+start.length);assert(a>=0&&b>a,'Missing source anchors: '+start);return script.slice(a,b)}
@@ -19,7 +19,7 @@ test('Presenter mode and page navigation rules',()=>{const typed=script.slice(sc
 test('Offline cache scope excludes Drive, OAuth, private query strings and other sites',()=>{const context=vm.createContext({URL,Request,Response,self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}}});vm.runInContext(sw+';this.check={shellNavigation,allowedFont};',context);const {shellNavigation,allowedFont}=context.check;const navigation=url=>({url,method:'GET',mode:'navigate'});assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/')));assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/index.html')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/classroom/?token=example')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/other/')));assert(!allowedFont(new URL('https://www.googleapis.com/drive/v3/files')));assert(!allowedFont(new URL('https://accounts.google.com/gsi/client')));assert(!allowedFont(new URL('https://fonts.gstatic.com/s/roboto/test.woff2')));assert(allowedFont(new URL('https://fonts.gstatic.com/s/montserrat/test.woff2')))});
 
 test('HTML loads one public config, one stylesheet and one generated app in order',()=>{
- const refs=['./assets/classroom-v10-3-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-3-rc1.js'];
+ const refs=['./assets/classroom-v10-4-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-4-rc1.js'];
  for(const ref of refs)assert(html.includes(ref));
  assert(html.indexOf(refs[1])<html.indexOf(refs[2]));
  assert(!/<script>/.test(html));assert(!/<style>/.test(html));
@@ -33,10 +33,10 @@ test('Versioned offline assets are scoped to the exact classroom release',async(
  vm.runInContext(sw+';this.check={appAsset,validRelease,SHELL_URLS};',context);
  const {appAsset,validRelease,SHELL_URLS}=context.check;
  assert.equal(SHELL_URLS.length,4);
- for(const path of ['assets/classroom-v10-3-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-3-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-3-rc1.js?private=1'}));
- assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-3-rc1.js'}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-3-rc1.js'}));
+ for(const path of ['assets/classroom-v10-4-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-4-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-4-rc1.js?private=1'}));
+ assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-4-rc1.js'}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-4-rc1.js'}));
  assert(await validRelease(new Response(html,{headers:{'content-type':'text/html'}})));
  assert(!(await validRelease(new Response('<html>old release</html>',{headers:{'content-type':'text/html'}}))));
 });
@@ -48,7 +48,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
   self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}},
   fetch:async r=>{
    const url=r.url;
-   if(fail&&url.endsWith('classroom-v10-3-rc1.js'))return new Response('missing',{status:404});
+   if(fail&&url.endsWith('classroom-v10-4-rc1.js'))return new Response('missing',{status:404});
    if(url.endsWith('index.html'))return new Response(html,{headers:{'content-type':'text/html'}});
    return new Response('asset',{headers:{'content-type':url.endsWith('.css')?'text/css':'application/javascript'}});
   },
@@ -61,7 +61,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
  const {cacheRelease,shellReady}=context.check;
  fail=true;await assert.rejects(cacheRelease());assert.equal(opened,0);assert.equal(saved.size,0);
  fail=false;await cacheRelease();assert.equal(saved.size,4);assert(await shellReady());
- saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-3-rc1.js');assert(!(await shellReady()));
+ saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-4-rc1.js');assert(!(await shellReady()));
 });
 
 const bankSource=fs.readFileSync('src/15-bank-data.js','utf8');
@@ -138,7 +138,7 @@ test('Portable lessons accept new tiles and annotations without serializing temp
  const board=boardSource.slice(0,boardSource.indexOf('function openWordTiles()'));
  const storage=slice('function assertLesson(','function referencedAssets(');
  const bankData=fs.readFileSync('src/15-bank-data.js','utf8');
- const validator=evaluate(defs+bankData+'const communicativeTypes=[];'+board+storage+'const mediaTypes={};','{validateDeck,validStrokes,validTileData}');
+ const validator=evaluate(defs+bankData+'const communicativeTypes=[],pronunciationTypes=[];'+board+storage+'const mediaTypes={};','{validateDeck,validStrokes,validTileData}');
  const page={title:'Page 1',theme:'swift',widgets:[{type:'wordtile',x:0,y:0,width:200,height:100,data:{text:'hello',tileColor:'blue',cloneSource:true}},{type:'picturetile',x:220,y:0,width:200,height:170,data:{src:'',alt:'',tileColor:'white',cloneSource:false}}],strokes:[{color:'#000000',width:6,points:[[0,0],[.5,.5]]},{tool:'arrow',color:'#f2c94c',width:6,erase:false,points:[[.1,.2],[.5,.4]]}]};
  const deck={version:5,title:'Board',pages:[page],pageIndex:0};assert.equal(validator.validateDeck(deck).size,0);
  assert(!validator.validStrokes([{tool:'spotlight',points:[[0,0]]}]));assert(!validator.validTileData('wordtile',{text:'x'.repeat(181)}));assert(!validator.validTileData('picturetile',{src:'javascript:alert(1)'}));
@@ -175,11 +175,43 @@ test('Private A/B content and teacher notes are required or bounded, and portabl
  const defs=slice('const defs={',';let widgets=')+';';
  const board=boardSource.slice(0,boardSource.indexOf('function openWordTiles()'));
  const storage=slice('function assertLesson(','function referencedAssets(');
- const validator=evaluate(defs+'const specialTypes=[];'+bankSource+commSource+board+storage+'const mediaTypes={};','{validateDeck}');
+ const validator=evaluate(defs+'const specialTypes=[];'+bankSource+commSource+'const pronunciationTypes=[];'+board+storage+'const mediaTypes={};','{validateDeck}');
  for(const type of commAPI.communicativeTypes){
   const data=commAPI.commDefault(type),deck={version:5,title:'Speaking',pageIndex:0,pages:[{title:'Page 1',theme:'swift',widgets:[{type,x:0,y:0,width:650,height:480,data}]}]};
   assert.equal(validator.validateDeck(deck).size,0);assert(data.commState);
  }
  const role=commAPI.commDecode('infogap',commAPI.commDefault('infogap').commJSON);
  assert.throws(()=>commAPI.commNormalize('infogap',{...role,roleA:''}));assert.throws(()=>commAPI.commNormalize('infogap',{...role,key:'x'.repeat(4001)}));
+});
+
+const pronSource=fs.readFileSync('src/19-pronunciation-data.js','utf8');
+const pronAPI=evaluate('const defs={},specialTypes=[];'+bankSource+pronSource,'{pronChart,pronModes,pronDefault,pronDecode,pronNormalize,pronReadState,pronExpected,pronParse}');
+test('Pronunciation studio provides 44 unique conventional teaching symbols and 52 original exercises',()=>{
+ assert.deepEqual(pronAPI.pronChart.map(g=>g[1].length),[12,8,24]);
+ const symbols=pronAPI.pronChart.flatMap(g=>g[1].map(r=>r[0]));assert.equal(new Set(symbols).size,44);
+ const config=pronAPI.pronDecode(pronAPI.pronDefault().pronJSON);assert.equal(Object.values(config.banks).reduce((n,r)=>n+r.length,0),52);
+ for(const mode of pronAPI.pronModes.slice(1)){const rows=config.banks[mode];assert.deepEqual(pronAPI.pronParse(mode,rows.map(r=>r.join(' | ')).join('\n')),rows)}
+});
+test('Pronunciation answer keys validate stress, syllables and ending-sound classes',()=>{
+ const c=pronAPI.pronDecode(pronAPI.pronDefault().pronJSON);
+ assert.equal(pronAPI.pronExpected('stress',['ba','NA','na'],0),1);
+ assert.equal(pronAPI.pronExpected('syllables',['ba','na','na'],0),2);
+ assert.equal(pronAPI.pronExpected('pairs',c.banks.pairs[0],1),1);
+ assert.equal(pronAPI.pronExpected('endings',['wanted','/ɪd/','Regular -ed'],0),2);
+ assert.equal(pronAPI.pronExpected('endings',['dogs','/z/','Plural / third-person -s'],0),1);
+ assert.throws(()=>pronAPI.pronNormalize('stress',[['BA','NA','na']]));assert.throws(()=>pronAPI.pronNormalize('stress',[['ba','na','na']]));
+ assert.throws(()=>pronAPI.pronNormalize('pairs',[['same','SAME','/s/']]));
+ assert.throws(()=>pronAPI.pronNormalize('endings',[['wanted','/z/','Regular -ed']]));
+});
+test('Pronunciation progress is portable and malformed state is bounded',()=>{
+ const c=pronAPI.pronDecode(pronAPI.pronDefault().pronJSON);
+ const s={mode:'stress',sound:'θ',index:2,reveal:true,selected:1,target:0,correct:1,attempted:1};
+ assert.deepEqual(pronAPI.pronReadState(c,JSON.stringify(s)),s);
+ const bad=pronAPI.pronReadState(c,JSON.stringify({mode:'x',index:9999,sound:'bad',correct:-5,attempted:99999}));assert.equal(bad.mode,'chart');assert.equal(bad.index,0);assert.equal(bad.sound,'iː');assert.equal(bad.correct,0);
+ const defs=slice('const defs={',';let widgets=')+';';
+ const board=boardSource.slice(0,boardSource.indexOf('function openWordTiles()'));
+ const storage=slice('function assertLesson(','function referencedAssets(');
+ const validator=evaluate(defs+'const specialTypes=[];'+bankSource+commSource+pronSource+board+storage+'const mediaTypes={};','{validateDeck}');
+ const data=pronAPI.pronDefault(),deck={version:5,title:'Pronunciation',pageIndex:0,pages:[{title:'Page 1',theme:'swift',widgets:[{type:'pronunciation',x:0,y:0,width:850,height:650,data}]}]};
+ assert.equal(validator.validateDeck(deck).size,0);assert(data.pronState);
 });
