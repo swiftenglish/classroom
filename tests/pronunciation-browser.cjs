@@ -15,6 +15,8 @@ async function main(){
    window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
   });
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  // Accept the existing lesson replacement confirmation, as in the other browser suites.
+  page.on('dialog',dialog=>dialog.type()==='confirm'&&dialog.message().startsWith('Replace the current workspace')?dialog.accept():dialog.dismiss());
   const url='http://127.0.0.1:'+server.address().port+'/classroom/';
   await page.goto(url);await page.locator('#surface .workspace-start').waitFor();
   await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
@@ -48,7 +50,7 @@ async function main(){
   await body.getByRole('button',{name:'Edit exercise',exact:true}).click();await page.locator('#pronRows').fill('wanted | /z/ | Regular -ed');await page.locator('#pronApply').click();assert.match(await page.locator('#pronEditorStatus').textContent(),/specified ending/);
   await page.locator('#pronRows').fill('needed | /ɪd/ | Regular -ed\ncats | /s/ | Plural / third-person -s');await page.locator('#pronApply').click();await page.locator('#pronEditor').waitFor({state:'hidden'});assert.equal(await body.locator('.pron-prompt').textContent(),'needed');await choose(2);assert.equal((await state()).correct,1);
   const exported=await page.evaluate(async()=>{const {blob}=await packPortable();return await blob.text()});const envelope=JSON.parse(exported);assert.equal(envelope.deck.pages[0].widgets[0].type,'pronunciation');assert.equal(JSON.parse(envelope.deck.pages[0].widgets[0].data.pronJSON).banks.endings.length,2);
-  await popup.close();await page.locator('#lessonFile').setInputFiles({name:'pronunciation-test.swiftlesson',mimeType:'application/json',buffer:Buffer.from(exported)});await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Imported lesson:'));assert.equal((await state()).correct,1);
+  await popup.close();await page.locator('#lessonFile').setInputFiles({name:'pronunciation-test.swiftlesson',mimeType:'application/json',buffer:Buffer.from(exported)});await page.waitForFunction(()=>/Imported lesson:|Unable to import:/.test(document.querySelector('#status').textContent));assert.match(await page.locator('#status').textContent(),/^Imported lesson:/);assert.equal((await state()).correct,1);
   await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});await body.waitFor();assert.equal((await state()).mode,'endings');assert.equal((await state()).correct,1);assert.equal(await body.locator('.pron-prompt').textContent(),'needed');
   assert.deepEqual(errors,[]);await context.close();console.log('Pronunciation browser checks: chart, seven modes, simulated local speech interface, private target, TV mirroring, editable banks and offline import/export passed');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
