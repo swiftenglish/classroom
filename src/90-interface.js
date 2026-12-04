@@ -15,6 +15,7 @@ Object.assign(paths,{matching:'M3 7h6l6 10h6M3 17h6l6-10h6',sorting:'M3 4h8v16H3
 const bankLaunch=btn('',()=>openActivityBank(),'tool');restyleTool(bankLaunch,'bank','Activity bank');
 Object.assign(paths,{taboo:'M4 4h16v16H4zM7 8h10M12 8v9M4 20L20 4',roleplay:'M3 4h14v10H8l-5 4zM10 17h6l5 4V8h-2',picturetalk:'M3 4h18v16H3zM6 16l5-6 4 4 3-3M16 8h.1',infogap:'M3 4h8v16H3zM13 4h8v16h-8zM5 8h4M15 8h4M5 12h4M15 16h4',storytelling:'M3 4h8v16H3zM13 4h8v16h-8zM5 8h4M5 12h4M15 8h4M15 12h4',ranking:'M8 5h13M8 12h10M8 19h7M3 5h1M3 12h1M3 19h1'});
 paths.pronunciation='M3 9v6h4l5 4V5L7 9zM15 8q5 4 0 8M18 5q8 7 0 14';
+paths.examsuite='M4 3h16v18H4zM7 7h10M7 11h10M7 15l2 2 4-4M15 17h2';
 const activityMenuButtons=[bankLaunch,...specialTypes.map(type=>{const b=btn('',()=>add(type),'tool');restyleTool(b,type,defs[type][0]);return b})];
 const activitiesAnchor=btn('',()=>openToolMenu(activitiesAnchor,'Activities',activityMenuButtons),'tool');
 restyleTool(activitiesAnchor,'teaching','Activities');activitiesAnchor.setAttribute('aria-controls','toolMenu');activitiesAnchor.setAttribute('aria-expanded','false');

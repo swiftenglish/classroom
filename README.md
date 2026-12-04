@@ -3,7 +3,7 @@
 Interactive teaching workspace for Swift English School.
 
 **Production:** https://swiftenglish.github.io/classroom/  
-**Release candidate:** v10.4.0-rc.1 (pronunciation studio).
+**Release candidate:** v10.5.0-rc.1 (Cambridge-format examination practice).
 
 ## Run locally
 
@@ -19,6 +19,7 @@ npm run test:bank
 npm run test:board
 npm run test:speaking
 npm run test:pronunciation
+npm run test:exam-suite
 ```
 
 Serve the repository over HTTP on localhost (for example, `python -m http.server 8000`) or HTTPS. Offline caching requires a secure context; opening the HTML directly via file:// does not provide equivalent functionality.
@@ -26,13 +27,14 @@ Serve the repository over HTTP on localhost (for example, `python -m http.server
 ## Source structure
 
 - `index.html`: teacher interface and dialogs.
-- `assets/classroom-v10-4-rc1.css`: shared editor and classroom TV visual design.
+- `assets/classroom-v10-5-rc1.css`: shared editor and classroom TV visual design.
 - `assets/cloud-config-v10-rc1.js`: public browser OAuth configuration and restricted Google Picker API key. Never add a client secret or access token. Keep website and API restrictions in Google Cloud.
 - `src/00-core.js`: shared state, helpers, and licensed local QR implementation.
 - `src/10-activities.js`: specialist English teaching activities.
 - `src/15-bank-data.js`, `src/16-bank-ui.js`: validated reusable activity banks, local bank library and six activity widgets.
 - `src/17-communicative-data.js`, `src/18-communicative-ui.js`: validated speaking tasks, timers, private cards, print views and shared activity state.
 - `src/19-pronunciation-data.js`, `src/19-pronunciation-ui.js`: phonemic chart, editable pronunciation banks, local voice selection and exercise progress.
+- `src/19-exam-suite-data.js`, `src/19-exam-suite-ui.js`: original A2–C2 practice tasks, editable questions, writing planner, private listening scripts and practice stages.
 - `src/20-templates.js`: editable lesson templates.
 - `src/30-board.js`, `src/40-widgets.js`, `src/50-workspace.js`: board history, widget rendering, lesson pages, and annotation.
 - `src/45-board-tools.js`: annotation geometry, word/picture tiles, and clone source behaviour.
@@ -75,6 +77,14 @@ Open **Activities → Pronunciation studio**. Select one of seven modes: phonemi
 Optional device speech synthesis selects only a voice reported as local by the browser, preferring en-GB. Normal and slower speeds are available; synthesis reads whole words or phrases, not isolated phoneme recordings. If no local English voice is available, the teacher models the pronunciation. The minimal-pair target can be viewed privately on the teacher's extended display. Do not duplicate the teacher screen. Synthetic speech is not guaranteed to reproduce marked stress, weak forms, linking or assimilation. The app does not record microphones, send speech to a server, recognise speech or score spoken pronunciation.
 
 Exercise banks, selected mode and progress travel with portable lessons. Multiple-choice scores measure answers to recognition/classification tasks, not the quality of a learner's spoken English. All visual activities work offline; actual local audio depends on installed browser/OS voices. Automated tests stub the speech interface and do not assess sound quality.
+
+## Cambridge-format practice suite (v10.5)
+
+Open **Activities → Cambridge practice** and choose a qualification and a task. Forty-eight original short classroom activities cover A2 Key, B1 Preliminary, B2 First, C1 Advanced and C2 Proficiency. Reading includes multiple choice, matching and text cohesion; B2–C2 Use of English includes cloze, word formation and transformations. These are shortened independent teaching exercises, not official sample papers, exhaustive coverage of every exam part or full mock tests. Formats reference Cambridge English's published qualification format pages at https://www.cambridgeenglish.org/exams-and-tests/qualifications/.
+
+Edit practice task changes the current task's title, instructions, material, private notes, duration and questions. Changing a sample or applying edits resets its progress. The accepted-answer checker uses case/space-normalised exact alternatives, approximate whitespace word counts and unchanged key words where specified. It is not official Cambridge marking, partial-credit scoring or Cambridge English Scale conversion; teachers must judge valid alternatives and exam-specific word-count rules.
+
+Listening uses a private script read by the teacher or the optional local device voice. Authentic recordings can be played with the existing Audio widget. Writing planning and drafts are teacher-screen-only, with an approximate word count and task-specific target; teachers assess the writing. Photograph tasks use teacher-provided images added via Board → Picture tile. B2/C1 collaborative tasks provide separate discussion and decision timers. A separate extended TV display is required to conceal teacher-side notes. Exports contain the task, answer keys, listening scripts and writing drafts; only share with authorised recipients. All visual activities work offline. No external exam service, AI scoring or student accounts are required.
 
 ## Release procedure
 
