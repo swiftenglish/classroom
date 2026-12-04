@@ -1,12 +1,13 @@
 {
   "name": "swift-classroom",
-  "version": "10.0.0-rc.1",
+  "version": "10.1.0-rc.1",
   "private": true,
   "scripts": {
     "build": "node scripts/build.cjs",
     "check:build": "node scripts/build.cjs --check",
     "test": "node --test tests/regression.cjs",
-    "test:browser": "node tests/browser-smoke.cjs"
+    "test:browser": "node tests/browser-smoke.cjs",
+    "test:bank": "node tests/activity-bank-browser.cjs"
   },
   "devDependencies": {
     "typescript": "5.8.3",

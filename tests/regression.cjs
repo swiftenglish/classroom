@@ -4,8 +4,8 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const html=fs.readFileSync('index.html','utf8');
-const script=fs.readFileSync('assets/classroom-v10-rc1.js','utf8');
-const css=fs.readFileSync('assets/classroom-v10-rc1.css','utf8');
+const script=fs.readFileSync('assets/classroom-v10-1-rc1.js','utf8');
+const css=fs.readFileSync('assets/classroom-v10-1-rc1.css','utf8');
 const config=fs.readFileSync('assets/cloud-config-v10-rc1.js','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 function slice(start,end){const a=script.indexOf(start),b=script.indexOf(end,a+start.length);assert(a>=0&&b>a,'Missing source anchors: '+start);return script.slice(a,b)}
@@ -19,7 +19,7 @@ test('Presenter mode and page navigation rules',()=>{const typed=script.slice(sc
 test('Offline cache scope excludes Drive, OAuth, private query strings and other sites',()=>{const context=vm.createContext({URL,Request,Response,self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}}});vm.runInContext(sw+';this.check={shellNavigation,allowedFont};',context);const {shellNavigation,allowedFont}=context.check;const navigation=url=>({url,method:'GET',mode:'navigate'});assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/')));assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/index.html')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/classroom/?token=example')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/other/')));assert(!allowedFont(new URL('https://www.googleapis.com/drive/v3/files')));assert(!allowedFont(new URL('https://accounts.google.com/gsi/client')));assert(!allowedFont(new URL('https://fonts.gstatic.com/s/roboto/test.woff2')));assert(allowedFont(new URL('https://fonts.gstatic.com/s/montserrat/test.woff2')))});
 
 test('HTML loads one public config, one stylesheet and one generated app in order',()=>{
- const refs=['./assets/classroom-v10-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-rc1.js'];
+ const refs=['./assets/classroom-v10-1-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-1-rc1.js'];
  for(const ref of refs)assert(html.includes(ref));
  assert(html.indexOf(refs[1])<html.indexOf(refs[2]));
  assert(!/<script>/.test(html));assert(!/<style>/.test(html));
@@ -33,10 +33,10 @@ test('Versioned offline assets are scoped to the exact classroom release',async(
  vm.runInContext(sw+';this.check={appAsset,validRelease,SHELL_URLS};',context);
  const {appAsset,validRelease,SHELL_URLS}=context.check;
  assert.equal(SHELL_URLS.length,4);
- for(const path of ['assets/classroom-v10-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-rc1.js?private=1'}));
- assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-rc1.js'}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-rc1.js'}));
+ for(const path of ['assets/classroom-v10-1-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-1-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-1-rc1.js?private=1'}));
+ assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-1-rc1.js'}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-1-rc1.js'}));
  assert(await validRelease(new Response(html,{headers:{'content-type':'text/html'}})));
  assert(!(await validRelease(new Response('<html>old release</html>',{headers:{'content-type':'text/html'}}))));
 });
@@ -48,7 +48,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
   self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}},
   fetch:async r=>{
    const url=r.url;
-   if(fail&&url.endsWith('classroom-v10-rc1.js'))return new Response('missing',{status:404});
+   if(fail&&url.endsWith('classroom-v10-1-rc1.js'))return new Response('missing',{status:404});
    if(url.endsWith('index.html'))return new Response(html,{headers:{'content-type':'text/html'}});
    return new Response('asset',{headers:{'content-type':url.endsWith('.css')?'text/css':'application/javascript'}});
   },
@@ -61,5 +61,50 @@ test('Offline installation caches all four files or rejects an incomplete releas
  const {cacheRelease,shellReady}=context.check;
  fail=true;await assert.rejects(cacheRelease());assert.equal(opened,0);assert.equal(saved.size,0);
  fail=false;await cacheRelease();assert.equal(saved.size,4);assert(await shellReady());
- saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-rc1.js');assert(!(await shellReady()));
+ saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-1-rc1.js');assert(!(await shellReady()));
+});
+
+const bankSource=fs.readFileSync('src/15-bank-data.js','utf8');
+const bankAPI=evaluate(bankSource,'{normalizeBank,decodeBank,bankTable,parseBankTable,bankFormatError,bankEligible,bankAnswerCorrect,bankAnswers,newBankRound,readBankRound,originalBankSamples}');
+const bankTypes=['matching','sorting','gapfill','flashcards','wheel','memory'];
+test('Activity bank CSV, TSV and pipe paste preserve quoted fields and alternatives',()=>{
+ const {parseBankTable,normalizeBank,bankTable,originalBankSamples}=bankAPI;
+ for(const bank of originalBankSamples)assert.deepEqual(normalizeBank({...bank,rows:parseBankTable(bankTable(bank))}),bank);
+ const rows=parseBankTable('term,meaning,category,gap,answers\ntea,"A drink, often hot",Drink,"I like ___ in the morning.",tea;some tea\napple,"a ""crunchy"" fruit",Fruit,,');
+ assert.equal(rows[0].meaning,'A drink, often hot');assert.equal(rows[1].meaning,'a "crunchy" fruit');
+ assert.equal(parseBankTable('term\tmeaning\tcategory\nbook\ta reading item\tObject')[0].category,'Object');
+ assert.equal(parseBankTable('book | a reading item | Object')[0].meaning,'a reading item');
+ assert.equal(parseBankTable('term,meaning\nbook,"A text\nfor reading"')[0].meaning,'A text\nfor reading');
+ assert.throws(()=>parseBankTable('book,"Unclosed'));assert.throws(()=>parseBankTable('a,b,c,d,e,f'));
+});
+test('Bank validation rejects invalid levels, empty terms, malformed gaps and oversized input',()=>{
+ const {normalizeBank,decodeBank,parseBankTable,originalBankSamples}=bankAPI,b=originalBankSamples[0];
+ for(const invalid of [{...b,level:'A3'},{...b,title:''},{...b,rows:[{term:''}]},{...b,rows:[{term:'x',gap:'no gap'}]},{...b,rows:[{term:'x',gap:'___ and ___'}]},{...b,rows:[{term:'x',answers:'x;'}]},{...b,rows:Array.from({length:101},()=>({term:'x'}))}])assert.throws(()=>normalizeBank(invalid));
+ assert.throws(()=>decodeBank('not JSON'));assert.throws(()=>parseBankTable('x'.repeat(200001)));
+});
+test('Six activities create portable rounds across all sample banks',()=>{
+ const {newBankRound,readBankRound,originalBankSamples,bankFormatError}=bankAPI;
+ for(const bank of originalBankSamples)for(const type of bankTypes){
+  assert.equal(bankFormatError(bank,type),'');
+  for(let i=0;i<20;i++){const state=newBankRound(bank,type);assert.deepEqual(readBankRound(bank,type,JSON.stringify(state)),state);
+   if(type==='matching')assert.deepEqual([...state.right].sort(),[...state.ids].sort());
+   if(type==='memory')assert.equal(new Set(state.cards).size,state.ids.length*2);
+   if(type==='sorting')assert(new Set(state.ids.map(i=>bank.rows[i].category)).size>=2);
+  }
+  assert(readBankRound(bank,type,'invalid').ids.length>0);
+ }
+});
+test('Activity rounds enforce unambiguous pairs and categories, and accept case/space variants',()=>{
+ const {normalizeBank,bankFormatError,bankAnswerCorrect,bankEligible,originalBankSamples,newBankRound,readBankRound}=bankAPI;
+ const b=normalizeBank({...originalBankSamples[0],rows:[{term:'a',meaning:'same',category:'One'},{term:'b',meaning:'same',category:'Two'},{term:'c',meaning:'unique',category:'Two'}]});
+ assert.deepEqual(bankEligible(b,'matching'),[2]);assert(bankFormatError(b,'matching'));assert(bankFormatError(b,'memory'));
+ const ambiguous=normalizeBank({...b,rows:[{term:'a',category:'One'},{term:'A',category:'Two'}]});assert(bankFormatError(ambiguous,'sorting'));
+ const row={term:'take a break',answers:'take a break;have a break'};
+ assert(bankAnswerCorrect(row,' HAVE  A BREAK '));assert(!bankAnswerCorrect(row,'take break'));
+ const bank=originalBankSamples[0],state=newBankRound(bank,'matching');state.ids=[999];assert(readBankRound(bank,'matching',JSON.stringify(state)).ids.every(i=>i<bank.rows.length));
+});
+test('New bank widgets remain JSON-compatible with portable lesson version 5',()=>{
+ const {normalizeBank,originalBankSamples,newBankRound,readBankRound}=bankAPI;
+ const bank=normalizeBank(originalBankSamples[0]),encoded=JSON.stringify(bank);
+ for(const type of bankTypes){const stateJSON=JSON.stringify(newBankRound(bank,type));const deck={version:5,title:'Portable bank',pageIndex:0,pages:[{title:'Page 1',theme:'swift',widgets:[{type,x:0,y:0,width:600,height:400,data:{bankJSON:encoded,stateJSON}}]}]};const parsed=JSON.parse(JSON.stringify(deck));assert.deepEqual(bankAPI.decodeBank(parsed.pages[0].widgets[0].data.bankJSON),bank);assert.deepEqual(readBankRound(bank,type,parsed.pages[0].widgets[0].data.stateJSON),JSON.parse(stateJSON))}
 });
