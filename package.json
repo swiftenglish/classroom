@@ -1,6 +1,6 @@
 {
   "name": "swift-classroom",
-  "version": "10.2.0-rc.1",
+  "version": "10.3.0-rc.1",
   "private": true,
   "scripts": {
     "build": "node scripts/build.cjs",
@@ -8,7 +8,8 @@
     "test": "node --test tests/regression.cjs",
     "test:browser": "node tests/browser-smoke.cjs",
     "test:bank": "node tests/activity-bank-browser.cjs",
-    "test:board": "node tests/board-tools-browser.cjs"
+    "test:board": "node tests/board-tools-browser.cjs",
+    "test:speaking": "node tests/communicative-browser.cjs"
   },
   "devDependencies": {
     "typescript": "5.8.3",
