@@ -62,7 +62,7 @@ function refreshPresenterNext(){
  presenterNextPreview.className='presenter-preview';const board=el('div','presenter-schematic');board.style.background=designThumbColors[p.theme]||'#f2f5f8';if(p.bgImage&&safeImage(p.bgImage)){board.style.backgroundImage='url("'+p.bgImage+'")';board.style.backgroundSize='cover';board.style.backgroundPosition='center'}
  const sw=Math.max(1,surface.clientWidth),sh=Math.max(1,surface.clientHeight);
  for(const w of (p.widgets||[])){const box=el('div','schematic-widget');box.dataset.type=w.type;box.dataset.finish=w.data?.finish||'';Object.assign(box.style,{left:Math.max(0,w.x/sw*100)+'%',top:Math.max(0,w.y/sh*100)+'%',width:Math.max(0,w.width/sw*100)+'%',height:Math.max(0,w.height/sh*100)+'%',zIndex:String(w.z||1)});
- if(['image','picturetile'].includes(w.type)&&w.data?.src&&safeImage(w.data.src)){const img=el('img');img.src=w.data.src;img.alt='';box.append(img)}else box.textContent=previewWidgetText(w);
+ if(['image','picturetile','picturetalk'].includes(w.type)&&w.data?.src&&safeImage(w.data.src)){const img=el('img');img.src=w.data.src;img.alt='';box.append(img)}else box.textContent=previewWidgetText(w);
  board.append(box)}
  if(!(p.widgets||[]).length&&!p.bgImage)board.append(el('div','preview-placeholder','Empty lesson page'));
  presenterNextPreview.replaceChildren(board)
