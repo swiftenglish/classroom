@@ -141,13 +141,13 @@ function renderBankActivity(w){
   for(const [key,label] of categories){const group=el('div','bank-sort-group');const header=choice(label,'category-'+label,()=>{if(state.chosen<0){transient='Select a term first.';return}place(state.chosen,key)},'bank-category',state.revealed);group.append(header);for(const id of state.ids)if((state.revealed?bankNorm(card(id).category):state.placements[id])===key){if(state.revealed)group.append(el('div','bank-solution-tile',card(id).term));else group.append(tile(id))}if(!state.revealed)dragTarget(group,key);groups.append(group)}
   if(!state.revealed)display.append(pool);display.append(groups);
   const assigned=Object.keys(state.placements).length,correct=state.ids.filter(i=>state.placements[i]===bankNorm(card(i).category)).length;
-  if(!state.revealed){const check=btn('Check categories',()=>run(()=>{state.checked=true;transient=''}),'primary editonly');check.disabled=assigned!==state.ids.length;display.append(check)}
+  if(!state.revealed){const check=btn('Check categories',()=>run(()=>{state.checked=true;transient=''}),'primary');check.disabled=assigned!==state.ids.length;display.append(check)}
   status(state.revealed?'Solution shown':state.checked?correct+' / '+state.ids.length+' correctly sorted':transient||assigned+' / '+state.ids.length+' placed',state.checked&&correct===state.ids.length?'correct':'');
  }
  function drawGap(){
   const r=current();display.append(el('div','bank-question',r.gap),el('div','bank-progress',progress()));
   if(state.checked)display.append(el('div','bank-response','Your answer: '+(state.response||'—')));
-  const form=el('form','bank-gap-form editonly');const input=field(state.response);input.maxLength=300;input.setAttribute('aria-label','Gap answer');input.placeholder='Type an answer';const submit=el('button','primary','Check answer');submit.type='submit';form.append(input,submit);form.onsubmit=e=>{e.preventDefault();run(()=>{state.response=input.value.slice(0,300);state.checked=true})};display.append(form);
+  const form=el('form','bank-gap-form');const input=field(state.response);input.maxLength=300;input.setAttribute('aria-label','Gap answer');input.placeholder='Type an answer';const submit=el('button','primary','Check answer');submit.type='submit';form.append(input,submit);form.onsubmit=e=>{e.preventDefault();run(()=>{state.response=input.value.slice(0,300);state.checked=true})};display.append(form);
   if(state.revealed)display.append(el('div','bank-answer','Accepted: '+bankAnswers(r).join(' / ')));
   const correct=state.checked&&bankAnswerCorrect(r,state.response);status(state.checked?(correct?'Correct!':'Not quite — try again or discuss an alternative.'):'Discuss the missing words before checking.',correct?'correct':state.checked?'incorrect':'');
  }
@@ -168,7 +168,7 @@ function renderBankActivity(w){
   function node(tag,attrs,text){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;svg.append(n);return n}
   const ids=state.ids.filter(i=>!state.removed.includes(i)),n=ids.length;
   for(let i=0;i<n;i++){const id=ids[i],a=2*Math.PI*i/n-Math.PI/2,b=2*Math.PI*(i+1)/n-Math.PI/2,m=(a+b)/2,color=colors[i%colors.length],winner=id===state.winner;const x=180+155*Math.cos(a),y=180+155*Math.sin(a),xx=180+155*Math.cos(b),yy=180+155*Math.sin(b);
-   if(n===1)node('circle',{cx:180,cy:180,r:155,fill:color,stroke:winner?'#e4b75e':'white','stroke-width':winner?5:1});else node('path',{d:'M180 180 L'+x+' '+y+' A155 155 0 '+(n===2?0:0)+' 1 '+xx+' '+yy+' Z',fill:color,stroke:winner?'#e4b75e':'white','stroke-width':winner?5:1});
+   if(n===1)node('circle',{cx:180,cy:180,r:155,fill:color,stroke:winner?'#e4b75e':'white','stroke-width':winner?5:1});else node('path',{d:'M180 180 L'+x+' '+y+' A155 155 0 '+0+' 1 '+xx+' '+yy+' Z',fill:color,stroke:winner?'#e4b75e':'white','stroke-width':winner?5:1});
    const term=card(id).term,short=term.length>18?term.slice(0,17)+'…':term;node('text',{x:180+100*Math.cos(m),y:184+100*Math.sin(m),fill:'white','font-size':n>8?10:12,'font-weight':600,'text-anchor':'middle'},short);
    if(winner){const px=180+171*Math.cos(m),py=180+171*Math.sin(m),lx=180+157*Math.cos(m-.055),ly=180+157*Math.sin(m-.055),rx=180+157*Math.cos(m+.055),ry=180+157*Math.sin(m+.055);node('path',{d:'M'+px+' '+py+' L'+lx+' '+ly+' L'+rx+' '+ry+' Z',fill:'#cd273e'})}
   }
