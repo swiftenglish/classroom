@@ -29,3 +29,5 @@ jobs:
         run: npm run test:bank
       - name: Test advanced whiteboard tools, TV masks and portable annotations
         run: npm run test:board
+      - name: Test communicative ELT activities and private cards
+        run: npm run test:speaking
