@@ -3,7 +3,7 @@
 Interactive teaching workspace for Swift English School.
 
 **Production:** https://swiftenglish.github.io/classroom/  
-**Release candidate:** v10.0.0-rc.1 (architecture and stability).
+**Release candidate:** v10.1.0-rc.1 (reusable ELT activity engine).
 
 ## Run locally
 
@@ -15,6 +15,7 @@ npm run build
 npm test
 npx playwright install chromium
 npm run test:browser
+npm run test:bank
 ```
 
 Serve the repository over HTTP on localhost (for example, `python -m http.server 8000`) or HTTPS. Offline caching requires a secure context; opening the HTML directly via file:// does not provide equivalent functionality.
@@ -22,10 +23,11 @@ Serve the repository over HTTP on localhost (for example, `python -m http.server
 ## Source structure
 
 - `index.html`: teacher interface and dialogs.
-- `assets/classroom-v10-rc1.css`: shared editor and classroom TV visual design.
+- `assets/classroom-v10-1-rc1.css`: shared editor and classroom TV visual design.
 - `assets/cloud-config-v10-rc1.js`: public browser OAuth configuration and restricted Google Picker API key. Never add a client secret or access token. Keep website and API restrictions in Google Cloud.
 - `src/00-core.js`: shared state, helpers, and licensed local QR implementation.
 - `src/10-activities.js`: specialist English teaching activities.
+- `src/15-bank-data.js`, `src/16-bank-ui.js`: validated reusable activity banks, local bank library and six activity widgets.
 - `src/20-templates.js`: editable lesson templates.
 - `src/30-board.js`, `src/40-widgets.js`, `src/50-workspace.js`: board history, widget rendering, lesson pages, and annotation.
 - `src/60-media.js`, `src/65-storage.js`: IndexedDB media and portable lesson validation/import/export.
@@ -40,11 +42,19 @@ Serve the repository over HTTP on localhost (for example, `python -m http.server
 
 The first migration keeps the original shared classic-script scope and startup order intentionally. The source units are not yet isolated ES modules. Expand TypeScript in small, tested steps; do not rewrite working classroom functionality solely to change languages.
 
+## Reusable activity banks (v10.1)
+
+Open **Activities → Activity bank**. Choose a sample or create a bank with a title, CEFR level and optional topic/coursebook/unit. Paste spreadsheet rows, CSV, TSV or pipe-separated records, or import a CSV/TSV file. Use the fixed column order `term, meaning, category, gap, answers`; an optional matching header is recognised. Quote CSV fields containing commas or newlines. Write exactly one `___` in a cloze prompt and separate alternative accepted answers with semicolons. Meanings, categories and cloze fields are optional when they are not needed by the selected activity. Up to 100 entries per bank.
+
+Save the bank locally and use it in matching, category sorting, gap fill, flashcards, random wheel and memory games. Matching and memory use up to six unambiguous pairs, sorting up to ten entries, and the wheel up to twelve prompts per round. New round chooses a fresh subset; reset keeps the same entries. All six can be used without student devices or a network connection. The wheel highlights a random selection without an animated spin.
+
+Banks are stored on this browser only (maximum 30, with an aggregate size limit). Each widget stores a self-contained snapshot and its progress. Updating/deleting a saved bank does not mutate existing lesson widgets. Use **Change activity bank** to replace a widget's snapshot explicitly. Portable lesson exports carry the bank content and progress; the reusable bank library itself is not synced or exported as part of a lesson. Older app versions may not support the new widget types. Use the updated release to import lessons containing them.
+
 ## Release procedure
 
 1. Edit the appropriate source file and run the build and tests.
 2. Commit source and generated assets together. GitHub Actions verifies that the generated bundle matches its source and runs the Chromium smoke test.
-3. For each new published release, give the generated JS, stylesheet and public configuration a new versioned filename. Update the HTML links, build output, service worker release identifier and asset list, and test fixtures together. The service worker treats these filenames as immutable and installs the complete release before switching caches.
+3. For each new published release, give changed generated JS, stylesheet and public configuration assets new versioned filenames (unchanged immutable configuration can be reused). Update the HTML links, build output, service worker release identifier and asset list, and test fixtures together. The service worker treats these filenames as immutable and installs the complete release before switching caches.
 4. Test Google sign-in/Picker using an authorised academy account, media playback, physical HDMI TV operation and saved lesson import/export before declaring the release stable. Automated browser tests do not substitute for these checks.
 5. Keep existing storage keys and portable lesson version unless an explicit backward-compatible migration is implemented. Export important lessons before deployment or clearing browser data.
 
