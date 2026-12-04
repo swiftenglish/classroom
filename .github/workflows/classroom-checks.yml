@@ -1,7 +1,7 @@
 name: Classroom regression checks
 on:
   push:
-    branches: [main, v10-architecture-rc]
+    branches: [main, 'v10-*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -25,3 +25,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test editing, TV transitions and offline reload
         run: node tests/browser-smoke.cjs
+      - name: Test reusable activity banks and six ELT activity formats
+        run: npm run test:bank
