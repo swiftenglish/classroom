@@ -4,8 +4,8 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const html=fs.readFileSync('index.html','utf8');
-const script=fs.readFileSync('assets/classroom-v10-1-rc1.js','utf8');
-const css=fs.readFileSync('assets/classroom-v10-1-rc1.css','utf8');
+const script=fs.readFileSync('assets/classroom-v10-2-rc1.js','utf8');
+const css=fs.readFileSync('assets/classroom-v10-2-rc1.css','utf8');
 const config=fs.readFileSync('assets/cloud-config-v10-rc1.js','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 function slice(start,end){const a=script.indexOf(start),b=script.indexOf(end,a+start.length);assert(a>=0&&b>a,'Missing source anchors: '+start);return script.slice(a,b)}
@@ -19,7 +19,7 @@ test('Presenter mode and page navigation rules',()=>{const typed=script.slice(sc
 test('Offline cache scope excludes Drive, OAuth, private query strings and other sites',()=>{const context=vm.createContext({URL,Request,Response,self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}}});vm.runInContext(sw+';this.check={shellNavigation,allowedFont};',context);const {shellNavigation,allowedFont}=context.check;const navigation=url=>({url,method:'GET',mode:'navigate'});assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/')));assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/index.html')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/classroom/?token=example')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/other/')));assert(!allowedFont(new URL('https://www.googleapis.com/drive/v3/files')));assert(!allowedFont(new URL('https://accounts.google.com/gsi/client')));assert(!allowedFont(new URL('https://fonts.gstatic.com/s/roboto/test.woff2')));assert(allowedFont(new URL('https://fonts.gstatic.com/s/montserrat/test.woff2')))});
 
 test('HTML loads one public config, one stylesheet and one generated app in order',()=>{
- const refs=['./assets/classroom-v10-1-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-1-rc1.js'];
+ const refs=['./assets/classroom-v10-2-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-2-rc1.js'];
  for(const ref of refs)assert(html.includes(ref));
  assert(html.indexOf(refs[1])<html.indexOf(refs[2]));
  assert(!/<script>/.test(html));assert(!/<style>/.test(html));
@@ -33,10 +33,10 @@ test('Versioned offline assets are scoped to the exact classroom release',async(
  vm.runInContext(sw+';this.check={appAsset,validRelease,SHELL_URLS};',context);
  const {appAsset,validRelease,SHELL_URLS}=context.check;
  assert.equal(SHELL_URLS.length,4);
- for(const path of ['assets/classroom-v10-1-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-1-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-1-rc1.js?private=1'}));
- assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-1-rc1.js'}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-1-rc1.js'}));
+ for(const path of ['assets/classroom-v10-2-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-2-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-2-rc1.js?private=1'}));
+ assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-2-rc1.js'}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-2-rc1.js'}));
  assert(await validRelease(new Response(html,{headers:{'content-type':'text/html'}})));
  assert(!(await validRelease(new Response('<html>old release</html>',{headers:{'content-type':'text/html'}}))));
 });
@@ -48,7 +48,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
   self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}},
   fetch:async r=>{
    const url=r.url;
-   if(fail&&url.endsWith('classroom-v10-1-rc1.js'))return new Response('missing',{status:404});
+   if(fail&&url.endsWith('classroom-v10-2-rc1.js'))return new Response('missing',{status:404});
    if(url.endsWith('index.html'))return new Response(html,{headers:{'content-type':'text/html'}});
    return new Response('asset',{headers:{'content-type':url.endsWith('.css')?'text/css':'application/javascript'}});
   },
@@ -61,7 +61,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
  const {cacheRelease,shellReady}=context.check;
  fail=true;await assert.rejects(cacheRelease());assert.equal(opened,0);assert.equal(saved.size,0);
  fail=false;await cacheRelease();assert.equal(saved.size,4);assert(await shellReady());
- saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-1-rc1.js');assert(!(await shellReady()));
+ saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-2-rc1.js');assert(!(await shellReady()));
 });
 
 const bankSource=fs.readFileSync('src/15-bank-data.js','utf8');
@@ -107,4 +107,40 @@ test('New bank widgets remain JSON-compatible with portable lesson version 5',()
  const {normalizeBank,originalBankSamples,newBankRound,readBankRound}=bankAPI;
  const bank=normalizeBank(originalBankSamples[0]),encoded=JSON.stringify(bank);
  for(const type of bankTypes){const stateJSON=JSON.stringify(newBankRound(bank,type));const deck={version:5,title:'Portable bank',pageIndex:0,pages:[{title:'Page 1',theme:'swift',widgets:[{type,x:0,y:0,width:600,height:400,data:{bankJSON:encoded,stateJSON}}]}]};const parsed=JSON.parse(JSON.stringify(deck));assert.deepEqual(bankAPI.decodeBank(parsed.pages[0].widgets[0].data.bankJSON),bank);assert.deepEqual(readBankRound(bank,type,parsed.pages[0].widgets[0].data.stateJSON),JSON.parse(stateJSON))}
+});
+
+const boardSource=fs.readFileSync('src/45-board-tools.js','utf8');
+const boardAPI=evaluate('const defs={};\n'+boardSource.slice(0,boardSource.indexOf('function openWordTiles()')),'{boardAnnotationTools,boardFocusTools,fitTilePosition,wordTileLayout,tileCloneData,drawBoardAnnotation,drawBoardFocus}');
+test('Word tile layouts stay within the board and do not overlap one another',()=>{
+ const {wordTileLayout,fitTilePosition}=boardAPI;
+ for(const [w,h] of [[1440,850],[1024,600],[768,1024],[390,740],[320,450]]){
+  const items=wordTileLayout('have\nyou',w,h);assert.equal(items.length,2);
+  for(const a of items)assert(a.x>=0&&a.y>=0&&a.x+a.width<=w&&a.y+a.height<=h);
+  const [a,b]=items;assert(!(a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height));
+ }
+ assert.throws(()=>wordTileLayout('',1440,850));assert.throws(()=>wordTileLayout('x'.repeat(181),1440,850));assert.throws(()=>wordTileLayout(Array.from({length:41},(_,i)=>'word'+i).join('\n'),1920,1080));assert.throws(()=>wordTileLayout('one\ntwo',150,100));
+ assert.deepEqual(fitTilePosition(-100,1000,200,100,600,500),{x:0,y:400});
+});
+test('Clones are independent non-master tiles and preserve visual data',()=>{
+ const original={text:'have',tileColor:'blue',cloneSource:true,locked:true};const copy=boardAPI.tileCloneData(original);
+ assert.deepEqual(copy,{text:'have',tileColor:'blue',cloneSource:false,locked:false});assert.equal(original.cloneSource,true);
+});
+test('Annotation rendering uses alpha, geometry, arrowheads and isolated drawing state',()=>{
+ const calls=[];const ctx=new Proxy({}, {get(target,key){if(key in target)return target[key];return (...args)=>calls.push([key,...args])},set(target,key,value){calls.push([key,value]);target[key]=value;return true}});
+ const shape={color:'#f2c94c',width:6,boardWidth:800,boardHeight:600,points:[[.1,.2],[.5,.4]]};
+ for(const tool of boardAPI.boardAnnotationTools){calls.length=0;boardAPI.drawBoardAnnotation(ctx,{...shape,tool},800,600,1);assert.equal(calls[0][0],'save');assert.equal(calls.at(-1)[0],'restore');assert(calls.some(c=>c[0]==='globalAlpha'&&c[1]===(tool==='highlighter'?.28:1)));if(tool==='rectangle')assert(calls.some(c=>c[0]==='rect'));if(tool==='ellipse')assert(calls.some(c=>c[0]==='ellipse'));if(tool==='arrow')assert.equal(calls.filter(c=>c[0]==='lineTo').length,3);if(tool==='eraser')assert(calls.some(c=>c[0]==='globalCompositeOperation'&&c[1]==='destination-out'))}
+ calls.length=0;boardAPI.drawBoardAnnotation(ctx,{...shape,erase:true},800,600,1);assert(calls.some(c=>c[0]==='globalCompositeOperation'&&c[1]==='destination-out'));
+ calls.length=0;boardAPI.drawBoardFocus(ctx,{kind:'shade',y:.5},800,600);assert(calls.some(c=>c[0]==='fillRect'&&c[2]===300&&c[3]===800&&c[4]===300));
+ calls.length=0;boardAPI.drawBoardFocus(ctx,{kind:'spotlight',x:.5,y:.5,radius:.2},800,600);assert(calls.some(c=>c[0]==='fill'&&c[1]==='evenodd'));
+});
+test('Portable lessons accept new tiles and annotations without serializing temporary focus masks',()=>{
+ const defs=slice('const defs={',';let widgets=')+';';
+ const board=boardSource.slice(0,boardSource.indexOf('function openWordTiles()'));
+ const storage=slice('function assertLesson(','function referencedAssets(');
+ const bankData=fs.readFileSync('src/15-bank-data.js','utf8');
+ const validator=evaluate(defs+bankData+board+storage+'const mediaTypes={};','{validateDeck,validStrokes,validTileData}');
+ const page={title:'Page 1',theme:'swift',widgets:[{type:'wordtile',x:0,y:0,width:200,height:100,data:{text:'hello',tileColor:'blue',cloneSource:true}},{type:'picturetile',x:220,y:0,width:200,height:170,data:{src:'',alt:'',tileColor:'white',cloneSource:false}}],strokes:[{color:'#000000',width:6,points:[[0,0],[.5,.5]]},{tool:'arrow',color:'#f2c94c',width:6,erase:false,points:[[.1,.2],[.5,.4]]}]};
+ const deck={version:5,title:'Board',pages:[page],pageIndex:0};assert.equal(validator.validateDeck(deck).size,0);
+ assert(!validator.validStrokes([{tool:'spotlight',points:[[0,0]]}]));assert(!validator.validTileData('wordtile',{text:'x'.repeat(181)}));assert(!validator.validTileData('picturetile',{src:'javascript:alert(1)'}));
+ const snapshotCode=slice('function snapshot()','function deckSnapshot()');assert(!snapshotCode.includes('focusOverlay'));
 });

@@ -3,7 +3,7 @@
 Interactive teaching workspace for Swift English School.
 
 **Production:** https://swiftenglish.github.io/classroom/  
-**Release candidate:** v10.1.0-rc.1 (reusable ELT activity engine).
+**Release candidate:** v10.2.0-rc.1 (advanced whiteboard tools).
 
 ## Run locally
 
@@ -16,6 +16,7 @@ npm test
 npx playwright install chromium
 npm run test:browser
 npm run test:bank
+npm run test:board
 ```
 
 Serve the repository over HTTP on localhost (for example, `python -m http.server 8000`) or HTTPS. Offline caching requires a secure context; opening the HTML directly via file:// does not provide equivalent functionality.
@@ -23,13 +24,14 @@ Serve the repository over HTTP on localhost (for example, `python -m http.server
 ## Source structure
 
 - `index.html`: teacher interface and dialogs.
-- `assets/classroom-v10-1-rc1.css`: shared editor and classroom TV visual design.
+- `assets/classroom-v10-2-rc1.css`: shared editor and classroom TV visual design.
 - `assets/cloud-config-v10-rc1.js`: public browser OAuth configuration and restricted Google Picker API key. Never add a client secret or access token. Keep website and API restrictions in Google Cloud.
 - `src/00-core.js`: shared state, helpers, and licensed local QR implementation.
 - `src/10-activities.js`: specialist English teaching activities.
 - `src/15-bank-data.js`, `src/16-bank-ui.js`: validated reusable activity banks, local bank library and six activity widgets.
 - `src/20-templates.js`: editable lesson templates.
 - `src/30-board.js`, `src/40-widgets.js`, `src/50-workspace.js`: board history, widget rendering, lesson pages, and annotation.
+- `src/45-board-tools.js`: annotation geometry, word/picture tiles, and clone source behaviour.
 - `src/60-media.js`, `src/65-storage.js`: IndexedDB media and portable lesson validation/import/export.
 - `src/70-drive.js`: Google Drive and Picker integration.
 - `src/80-tv.js`, `src/95-presenter.js`: classroom TV and private presentation controls.
@@ -49,6 +51,12 @@ Open **Activities → Activity bank**. Choose a sample or create a bank with a t
 Save the bank locally and use it in matching, category sorting, gap fill, flashcards, random wheel and memory games. Matching and memory use up to six unambiguous pairs, sorting up to ten entries, and the wheel up to twelve prompts per round. New round chooses a fresh subset; reset keeps the same entries. All six can be used without student devices or a network connection. The wheel highlights a random selection without an animated spin.
 
 Banks are stored on this browser only (maximum 30, with an aggregate size limit). Each widget stores a self-contained snapshot and its progress. Updating/deleting a saved bank does not mutate existing lesson widgets. Use **Change activity bank** to replace a widget's snapshot explicitly. Portable lesson exports carry the bank content and progress; the reusable bank library itself is not synced or exported as part of a lesson. Older app versions may not support the new widget types. Use the updated release to import lessons containing them.
+
+## Advanced whiteboard tools (v10.2)
+
+The Board menu contains the existing whiteboard widget, Word tiles and Picture tile. Paste one word or phrase per line to create word tiles; select a tile to edit its text or colour in Properties. A picture tile accepts an uploaded PNG, JPEG or WebP. Drag the tile face to move it in editing or single-screen presentation mode. Arrow keys move a focused tile (Shift for larger steps). Enable Infinite cloning in a tile's Properties to keep that tile as a master: dragging its face creates an independent movable copy; Enter also creates a copy. Move a master via its normal editor grip or keyboard while unlocked. A page is limited to 100 widgets; bulk word creation is additionally limited by available board space.
+
+The Board tools button opens pen, highlighter, straight line, arrow, rectangle, ellipse and eraser controls. The screen shade covers the lower portion of the board; drag it up or down or change the reveal slider. Spotlight darkens the board outside a movable circular area; change its diameter using the size slider. Click or drag on the board to position either focus mask, or use arrow keys while the focus canvas is focused. Switch Board tools off to interact with the board while keeping the mask; select Clear mask to remove it. Masks are temporary visual aids, not access controls. They are never saved and reset on page changes, history restoration and reload. Annotations, tiles and clone source settings are saved with the lesson. The separate TV mirrors the visible annotation/focus canvas, subject to its live/frozen/blank modes. The TV is not independently interactive.
 
 ## Release procedure
 
