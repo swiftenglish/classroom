@@ -4,8 +4,8 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const html=fs.readFileSync('index.html','utf8');
-const script=fs.readFileSync('assets/classroom-v10-2-rc1.js','utf8');
-const css=fs.readFileSync('assets/classroom-v10-2-rc1.css','utf8');
+const script=fs.readFileSync('assets/classroom-v10-3-rc1.js','utf8');
+const css=fs.readFileSync('assets/classroom-v10-3-rc1.css','utf8');
 const config=fs.readFileSync('assets/cloud-config-v10-rc1.js','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 function slice(start,end){const a=script.indexOf(start),b=script.indexOf(end,a+start.length);assert(a>=0&&b>a,'Missing source anchors: '+start);return script.slice(a,b)}
@@ -19,7 +19,7 @@ test('Presenter mode and page navigation rules',()=>{const typed=script.slice(sc
 test('Offline cache scope excludes Drive, OAuth, private query strings and other sites',()=>{const context=vm.createContext({URL,Request,Response,self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}}});vm.runInContext(sw+';this.check={shellNavigation,allowedFont};',context);const {shellNavigation,allowedFont}=context.check;const navigation=url=>({url,method:'GET',mode:'navigate'});assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/')));assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/index.html')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/classroom/?token=example')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/other/')));assert(!allowedFont(new URL('https://www.googleapis.com/drive/v3/files')));assert(!allowedFont(new URL('https://accounts.google.com/gsi/client')));assert(!allowedFont(new URL('https://fonts.gstatic.com/s/roboto/test.woff2')));assert(allowedFont(new URL('https://fonts.gstatic.com/s/montserrat/test.woff2')))});
 
 test('HTML loads one public config, one stylesheet and one generated app in order',()=>{
- const refs=['./assets/classroom-v10-2-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-2-rc1.js'];
+ const refs=['./assets/classroom-v10-3-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-3-rc1.js'];
  for(const ref of refs)assert(html.includes(ref));
  assert(html.indexOf(refs[1])<html.indexOf(refs[2]));
  assert(!/<script>/.test(html));assert(!/<style>/.test(html));
@@ -33,10 +33,10 @@ test('Versioned offline assets are scoped to the exact classroom release',async(
  vm.runInContext(sw+';this.check={appAsset,validRelease,SHELL_URLS};',context);
  const {appAsset,validRelease,SHELL_URLS}=context.check;
  assert.equal(SHELL_URLS.length,4);
- for(const path of ['assets/classroom-v10-2-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-2-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-2-rc1.js?private=1'}));
- assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-2-rc1.js'}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-2-rc1.js'}));
+ for(const path of ['assets/classroom-v10-3-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-3-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-3-rc1.js?private=1'}));
+ assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-3-rc1.js'}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-3-rc1.js'}));
  assert(await validRelease(new Response(html,{headers:{'content-type':'text/html'}})));
  assert(!(await validRelease(new Response('<html>old release</html>',{headers:{'content-type':'text/html'}}))));
 });
@@ -48,7 +48,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
   self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}},
   fetch:async r=>{
    const url=r.url;
-   if(fail&&url.endsWith('classroom-v10-2-rc1.js'))return new Response('missing',{status:404});
+   if(fail&&url.endsWith('classroom-v10-3-rc1.js'))return new Response('missing',{status:404});
    if(url.endsWith('index.html'))return new Response(html,{headers:{'content-type':'text/html'}});
    return new Response('asset',{headers:{'content-type':url.endsWith('.css')?'text/css':'application/javascript'}});
   },
@@ -61,7 +61,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
  const {cacheRelease,shellReady}=context.check;
  fail=true;await assert.rejects(cacheRelease());assert.equal(opened,0);assert.equal(saved.size,0);
  fail=false;await cacheRelease();assert.equal(saved.size,4);assert(await shellReady());
- saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-2-rc1.js');assert(!(await shellReady()));
+ saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-3-rc1.js');assert(!(await shellReady()));
 });
 
 const bankSource=fs.readFileSync('src/15-bank-data.js','utf8');
@@ -138,9 +138,48 @@ test('Portable lessons accept new tiles and annotations without serializing temp
  const board=boardSource.slice(0,boardSource.indexOf('function openWordTiles()'));
  const storage=slice('function assertLesson(','function referencedAssets(');
  const bankData=fs.readFileSync('src/15-bank-data.js','utf8');
- const validator=evaluate(defs+bankData+board+storage+'const mediaTypes={};','{validateDeck,validStrokes,validTileData}');
+ const validator=evaluate(defs+bankData+'const communicativeTypes=[];'+board+storage+'const mediaTypes={};','{validateDeck,validStrokes,validTileData}');
  const page={title:'Page 1',theme:'swift',widgets:[{type:'wordtile',x:0,y:0,width:200,height:100,data:{text:'hello',tileColor:'blue',cloneSource:true}},{type:'picturetile',x:220,y:0,width:200,height:170,data:{src:'',alt:'',tileColor:'white',cloneSource:false}}],strokes:[{color:'#000000',width:6,points:[[0,0],[.5,.5]]},{tool:'arrow',color:'#f2c94c',width:6,erase:false,points:[[.1,.2],[.5,.4]]}]};
  const deck={version:5,title:'Board',pages:[page],pageIndex:0};assert.equal(validator.validateDeck(deck).size,0);
  assert(!validator.validStrokes([{tool:'spotlight',points:[[0,0]]}]));assert(!validator.validTileData('wordtile',{text:'x'.repeat(181)}));assert(!validator.validTileData('picturetile',{src:'javascript:alert(1)'}));
  const snapshotCode=slice('function snapshot()','function deckSnapshot()');assert(!snapshotCode.includes('focusOverlay'));
+});
+
+const commSource=fs.readFileSync('src/17-communicative-data.js','utf8');
+const commAPI=evaluate('const defs={},specialTypes=[];'+bankSource+commSource,'{communicativeTypes,commNormalize,commDecode,commDefault,commNewState,commReadState,commAdvanceTaboo,commMoveRank}');
+test('Six communicative activities have valid original tasks and portable state',()=>{
+ for(const type of commAPI.communicativeTypes){
+  const config=commAPI.commDecode(type,commAPI.commDefault(type).commJSON);
+  assert(config.title&&config.task&&config.language.length);assert(config.seconds>=15);
+  for(let i=0;i<20;i++){const state=commAPI.commNewState(type,config);assert.deepEqual(commAPI.commReadState(type,config,JSON.stringify(state)),state)}
+  assert.throws(()=>commAPI.commNormalize(type,{...config,seconds:0}));assert.throws(()=>commAPI.commNormalize(type,{...config,level:'A3'}));
+  assert.throws(()=>commAPI.commDecode(type,'not JSON'));
+ }
+});
+test('Taboo scoring uses the selected team and keeps target selection valid across rounds',()=>{
+ const c=commAPI.commDecode('taboo',commAPI.commDefault('taboo').commJSON),s=commAPI.commNewState('taboo',c,()=>0);
+ s.team=1;s.revealed=true;const first=s.order[s.cursor];commAPI.commAdvanceTaboo(s,c,true,()=>0);
+ assert.deepEqual(s.scores,[0,1]);assert.equal(s.revealed,false);assert.notEqual(s.order[s.cursor],first);
+ for(let i=0;i<30;i++){const last=s.order[s.cursor];commAPI.commAdvanceTaboo(s,c,false,()=>0);assert.notEqual(s.order[s.cursor],last)}
+ assert.deepEqual(s.scores,[0,1]);
+ assert.throws(()=>commAPI.commNormalize('taboo',{...c,cards:[{term:'x'},{term:' X '}]}));
+});
+test('Ranking and storytelling reject invalid state and preserve the chosen order and prompts',()=>{
+ const c=commAPI.commDecode('ranking',commAPI.commDefault('ranking').commJSON),s=commAPI.commNewState('ranking',c);
+ assert.deepEqual(commAPI.commMoveRank(s.order,0,-1),s.order);const moved=commAPI.commMoveRank(s.order,1,-1);assert.deepEqual(moved.slice(0,2),[1,0]);
+ s.order=moved;assert.deepEqual(commAPI.commReadState('ranking',c,JSON.stringify(s)).order,moved);
+ s.order=[999,999];assert.deepEqual(commAPI.commReadState('ranking',c,JSON.stringify(s)).order,c.options.map((_,i)=>i));
+ const story=commAPI.commDecode('storytelling',commAPI.commDefault('storytelling').commJSON);assert.deepEqual(commAPI.commNewState('storytelling',story,()=>0).story,[0,0,0,0]);assert.throws(()=>commAPI.commNormalize('storytelling',{...story,pools:[[]]}));
+});
+test('Private A/B content and teacher notes are required or bounded, and portable widgets validate',()=>{
+ const defs=slice('const defs={',';let widgets=')+';';
+ const board=boardSource.slice(0,boardSource.indexOf('function openWordTiles()'));
+ const storage=slice('function assertLesson(','function referencedAssets(');
+ const validator=evaluate(defs+'const specialTypes=[];'+bankSource+commSource+board+storage+'const mediaTypes={};','{validateDeck}');
+ for(const type of commAPI.communicativeTypes){
+  const data=commAPI.commDefault(type),deck={version:5,title:'Speaking',pageIndex:0,pages:[{title:'Page 1',theme:'swift',widgets:[{type,x:0,y:0,width:650,height:480,data}]}]};
+  assert.equal(validator.validateDeck(deck).size,0);assert(data.commState);
+ }
+ const role=commAPI.commDecode('infogap',commAPI.commDefault('infogap').commJSON);
+ assert.throws(()=>commAPI.commNormalize('infogap',{...role,roleA:''}));assert.throws(()=>commAPI.commNormalize('infogap',{...role,key:'x'.repeat(4001)}));
 });
