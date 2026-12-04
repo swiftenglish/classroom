@@ -31,3 +31,5 @@ jobs:
         run: npm run test:board
       - name: Test communicative ELT activities and private cards
         run: npm run test:speaking
+      - name: Test pronunciation studio, local voice selection and TV privacy
+        run: npm run test:pronunciation
