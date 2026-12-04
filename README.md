@@ -3,7 +3,7 @@
 Interactive teaching workspace for Swift English School.
 
 **Production:** https://swiftenglish.github.io/classroom/  
-**Release candidate:** v10.2.0-rc.1 (advanced whiteboard tools).
+**Release candidate:** v10.3.0-rc.1 (communicative ELT activities).
 
 ## Run locally
 
@@ -17,6 +17,7 @@ npx playwright install chromium
 npm run test:browser
 npm run test:bank
 npm run test:board
+npm run test:speaking
 ```
 
 Serve the repository over HTTP on localhost (for example, `python -m http.server 8000`) or HTTPS. Offline caching requires a secure context; opening the HTML directly via file:// does not provide equivalent functionality.
@@ -24,11 +25,12 @@ Serve the repository over HTTP on localhost (for example, `python -m http.server
 ## Source structure
 
 - `index.html`: teacher interface and dialogs.
-- `assets/classroom-v10-2-rc1.css`: shared editor and classroom TV visual design.
+- `assets/classroom-v10-3-rc1.css`: shared editor and classroom TV visual design.
 - `assets/cloud-config-v10-rc1.js`: public browser OAuth configuration and restricted Google Picker API key. Never add a client secret or access token. Keep website and API restrictions in Google Cloud.
 - `src/00-core.js`: shared state, helpers, and licensed local QR implementation.
 - `src/10-activities.js`: specialist English teaching activities.
 - `src/15-bank-data.js`, `src/16-bank-ui.js`: validated reusable activity banks, local bank library and six activity widgets.
+- `src/17-communicative-data.js`, `src/18-communicative-ui.js`: validated speaking tasks, timers, private cards, print views and shared activity state.
 - `src/20-templates.js`: editable lesson templates.
 - `src/30-board.js`, `src/40-widgets.js`, `src/50-workspace.js`: board history, widget rendering, lesson pages, and annotation.
 - `src/45-board-tools.js`: annotation geometry, word/picture tiles, and clone source behaviour.
@@ -57,6 +59,12 @@ Banks are stored on this browser only (maximum 30, with an aggregate size limit)
 The Board menu contains the existing whiteboard widget, Word tiles and Picture tile. Paste one word or phrase per line to create word tiles; select a tile to edit its text or colour in Properties. A picture tile accepts an uploaded PNG, JPEG or WebP. Drag the tile face to move it in editing or single-screen presentation mode. Arrow keys move a focused tile (Shift for larger steps). Enable Infinite cloning in a tile's Properties to keep that tile as a master: dragging its face creates an independent movable copy; Enter also creates a copy. Move a master via its normal editor grip or keyboard while unlocked. A page is limited to 100 widgets; bulk word creation is additionally limited by available board space.
 
 The Board tools button opens pen, highlighter, straight line, arrow, rectangle, ellipse and eraser controls. The screen shade covers the lower portion of the board; drag it up or down or change the reveal slider. Spotlight darkens the board outside a movable circular area; change its diameter using the size slider. Click or drag on the board to position either focus mask, or use arrow keys while the focus canvas is focused. Switch Board tools off to interact with the board while keeping the mask; select Clear mask to remove it. Masks are temporary visual aids, not access controls. They are never saved and reset on page changes, history restoration and reload. Annotations, tiles and clone source settings are saved with the lesson. The separate TV mirrors the visible annotation/focus canvas, subject to its live/frozen/blank modes. The TV is not independently interactive.
+
+## Communicative ELT activities (v10.3)
+
+The Activities menu adds Taboo, Role-play, Picture description, Information gap, Storytelling and Ranking task. Each comes with original editable example content and a timer. Edit speaking task allows teachers to set the CEFR level, public instructions, useful language, duration and activity-specific content. Taboo supports two team scores and can import target words from a saved vocabulary bank; forbidden words must be authored by the teacher. Role-play and information gaps use separate private cards for each partner, with an optional teacher answer key. Open printable card opens only the selected learner card in a separate print view. Picture description includes an original vector illustration or a teacher-uploaded picture. Storytelling combines four editable prompt pools, and ranking uses accessible move-up/down controls.
+
+Private cards and keys stay outside the TV content DOM; the public board includes the shared task, timing, scores or prompts. Use Windows extended displays, not Duplicate, when opening private cards. The cards are not encrypted; exported lessons include the private content and should be shared only with authorised recipients. Timer progress, scores, pictures and activity state are saved in the portable lesson. Timers do not keep running after reload. Printing requires the browser's normal print dialog.
 
 ## Release procedure
 

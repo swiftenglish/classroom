@@ -1,9 +1,9 @@
 /* Swift Classroom: app-shell and public font assets only. No lesson or Drive API caching. */
 'use strict';
-const RELEASE='v10-2-rc1', SHELL='swift-classroom-shell-v2-v10-2-rc1', FONTS='swift-classroom-fonts-v1';
+const RELEASE='v10-3-rc1', SHELL='swift-classroom-shell-v2-v10-3-rc1', FONTS='swift-classroom-fonts-v1';
 const ROOT=new URL(self.registration.scope);
 const HOME=new URL('index.html',ROOT).href;
-const ASSET_PATHS=['assets/classroom-v10-2-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-2-rc1.js'];
+const ASSET_PATHS=['assets/classroom-v10-3-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-3-rc1.js'];
 const ASSETS=new Set(ASSET_PATHS.map(path=>new URL(path,ROOT).href));
 const SHELL_URLS=[HOME,...ASSETS];
 const FONT_CSS='https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&display=swap';
