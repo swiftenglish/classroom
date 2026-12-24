@@ -4,8 +4,8 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const html=fs.readFileSync('index.html','utf8');
-const script=fs.readFileSync('assets/classroom-v10-5-rc1.js','utf8');
-const css=fs.readFileSync('assets/classroom-v10-5-rc1.css','utf8');
+const script=fs.readFileSync('assets/classroom-v10-5-polish1.js','utf8');
+const css=fs.readFileSync('assets/classroom-v10-5-polish1.css','utf8');
 const config=fs.readFileSync('assets/cloud-config-v10-rc1.js','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 function slice(start,end){const a=script.indexOf(start),b=script.indexOf(end,a+start.length);assert(a>=0&&b>a,'Missing source anchors: '+start);return script.slice(a,b)}
@@ -19,7 +19,7 @@ test('Presenter mode and page navigation rules',()=>{const typed=script.slice(sc
 test('Offline cache scope excludes Drive, OAuth, private query strings and other sites',()=>{const context=vm.createContext({URL,Request,Response,self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}}});vm.runInContext(sw+';this.check={shellNavigation,allowedFont};',context);const {shellNavigation,allowedFont}=context.check;const navigation=url=>({url,method:'GET',mode:'navigate'});assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/')));assert(shellNavigation(navigation('https://swiftenglish.github.io/classroom/index.html')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/classroom/?token=example')));assert(!shellNavigation(navigation('https://swiftenglish.github.io/other/')));assert(!allowedFont(new URL('https://www.googleapis.com/drive/v3/files')));assert(!allowedFont(new URL('https://accounts.google.com/gsi/client')));assert(!allowedFont(new URL('https://fonts.gstatic.com/s/roboto/test.woff2')));assert(allowedFont(new URL('https://fonts.gstatic.com/s/montserrat/test.woff2')))});
 
 test('HTML loads one public config, one stylesheet and one generated app in order',()=>{
- const refs=['./assets/classroom-v10-5-rc1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-5-rc1.js'];
+ const refs=['./assets/classroom-v10-5-polish1.css','./assets/cloud-config-v10-rc1.js','./assets/classroom-v10-5-polish1.js'];
  for(const ref of refs)assert(html.includes(ref));
  assert(html.indexOf(refs[1])<html.indexOf(refs[2]));
  assert(!/<script>/.test(html));assert(!/<style>/.test(html));
@@ -33,10 +33,10 @@ test('Versioned offline assets are scoped to the exact classroom release',async(
  vm.runInContext(sw+';this.check={appAsset,validRelease,SHELL_URLS};',context);
  const {appAsset,validRelease,SHELL_URLS}=context.check;
  assert.equal(SHELL_URLS.length,4);
- for(const path of ['assets/classroom-v10-5-rc1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-5-rc1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-5-rc1.js?private=1'}));
- assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-5-rc1.js'}));
- assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-5-rc1.js'}));
+ for(const path of ['assets/classroom-v10-5-polish1.css','assets/cloud-config-v10-rc1.js','assets/classroom-v10-5-polish1.js'])assert(appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/'+path}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-5-polish1.js?private=1'}));
+ assert(!appAsset({method:'POST',url:'https://swiftenglish.github.io/classroom/assets/classroom-v10-5-polish1.js'}));
+ assert(!appAsset({method:'GET',url:'https://swiftenglish.github.io/other/assets/classroom-v10-5-polish1.js'}));
  assert(await validRelease(new Response(html,{headers:{'content-type':'text/html'}})));
  assert(!(await validRelease(new Response('<html>old release</html>',{headers:{'content-type':'text/html'}}))));
 });
@@ -48,7 +48,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
   self:{registration:{scope:'https://swiftenglish.github.io/classroom/'},addEventListener(){}},
   fetch:async r=>{
    const url=r.url;
-   if(fail&&url.endsWith('classroom-v10-5-rc1.js'))return new Response('missing',{status:404});
+   if(fail&&url.endsWith('classroom-v10-5-polish1.js'))return new Response('missing',{status:404});
    if(url.endsWith('index.html'))return new Response(html,{headers:{'content-type':'text/html'}});
    return new Response('asset',{headers:{'content-type':url.endsWith('.css')?'text/css':'application/javascript'}});
   },
@@ -61,7 +61,7 @@ test('Offline installation caches all four files or rejects an incomplete releas
  const {cacheRelease,shellReady}=context.check;
  fail=true;await assert.rejects(cacheRelease());assert.equal(opened,0);assert.equal(saved.size,0);
  fail=false;await cacheRelease();assert.equal(saved.size,4);assert(await shellReady());
- saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-5-rc1.js');assert(!(await shellReady()));
+ saved.delete('https://swiftenglish.github.io/classroom/assets/classroom-v10-5-polish1.js');assert(!(await shellReady()));
 });
 
 const bankSource=fs.readFileSync('src/15-bank-data.js','utf8');

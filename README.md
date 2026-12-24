@@ -3,7 +3,7 @@
 Interactive teaching workspace for Swift English School.
 
 **Production:** https://swiftenglish.github.io/classroom/  
-**Release candidate:** v10.5.0-rc.1 (Cambridge-format examination practice).
+**Release candidate:** v10.5.1-rc.1 (interaction polish).
 
 ## Run locally
 
@@ -27,7 +27,7 @@ Serve the repository over HTTP on localhost (for example, `python -m http.server
 ## Source structure
 
 - `index.html`: teacher interface and dialogs.
-- `assets/classroom-v10-5-rc1.css`: shared editor and classroom TV visual design.
+- `assets/classroom-v10-5-polish1.css`: shared editor and classroom TV visual design.
 - `assets/cloud-config-v10-rc1.js`: public browser OAuth configuration and restricted Google Picker API key. Never add a client secret or access token. Keep website and API restrictions in Google Cloud.
 - `src/00-core.js`: shared state, helpers, and licensed local QR implementation.
 - `src/10-activities.js`: specialist English teaching activities.
@@ -85,6 +85,10 @@ Open **Activities → Cambridge practice** and choose a qualification and a task
 Edit practice task changes the current task's title, instructions, material, private notes, duration and questions. Changing a sample or applying edits resets its progress. The accepted-answer checker uses case/space-normalised exact alternatives, approximate whitespace word counts and unchanged key words where specified. It is not official Cambridge marking, partial-credit scoring or Cambridge English Scale conversion; teachers must judge valid alternatives and exam-specific word-count rules.
 
 Listening uses a private script read by the teacher or the optional local device voice. Authentic recordings can be played with the existing Audio widget. Writing planning and drafts are teacher-screen-only, with an approximate word count and task-specific target; teachers assess the writing. Photograph tasks use teacher-provided images added via Board → Picture tile. B2/C1 collaborative tasks provide separate discussion and decision timers. A separate extended TV display is required to conceal teacher-side notes. Exports contain the task, answer keys, listening scripts and writing drafts; only share with authorised recipients. All visual activities work offline. No external exam service, AI scoring or student accounts are required.
+
+## Swift interaction polish (v10.5.1)
+
+Teacher-side menus, properties panel and dialogs have restrained, finite entrance feedback. Motion is disabled when the operating system requests reduced motion. Lesson objects, drag geometry, TV content, authentication and storage formats are unchanged. Static focus and selected/pressed states remain available. No new dependencies.
 
 ## Release procedure
 
